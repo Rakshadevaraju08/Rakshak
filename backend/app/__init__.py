@@ -1,0 +1,1 @@
+"""Rakshak Backend application package."""

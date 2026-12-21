@@ -1,0 +1,21 @@
+{
+  "request": {
+    "incident_id": 101,
+    "category": "flood",
+    "description": "DEMO/SIMULATED: Water rising rapidly near main road.",
+    "lat": 12.9716,
+    "lng": 77.5946,
+    "zone_id": 1
+  },
+  "response": {
+    "score": 78,
+    "level": "HIGH",
+    "factors": [
+      "Category: flood",
+      "DEMO/SIMULATED: Rapidly rising water keyword"
+    ],
+    "confidence": 0.85,
+    "data_gaps": [],
+    "model_version": "1.0.0"
+  }
+}

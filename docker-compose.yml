@@ -1,0 +1,54 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: rakshak-mysql
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rakshak_root_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-rakshak}
+      MYSQL_USER: ${MYSQL_USER:-rakshak}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-rakshak_dev}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rakshak_root_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7
+    container_name: rakshak-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Future application services (run locally with hot reload during M1-M6)
+  # ---------------------------------------------------------------------------
+  # backend:
+  #   build: ./backend
+  #   ports: ["8000:8000"]
+  #   depends_on:
+  #     mysql: { condition: service_healthy }
+  #     redis: { condition: service_healthy }
+  #
+  # ai-service:
+  #   build: ./ai-service
+  #   ports: ["8001:8001"]
+  #
+  # frontend:
+  #   build: ./frontend
+  #   ports: ["5173:5173"]
+
+volumes:
+  mysql_data:
