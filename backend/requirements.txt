@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+pymysql
+alembic
+pydantic-settings
+python-jose[cryptography]
+passlib[bcrypt]
+httpx
+shapely
+redis
+python-multipart
+pytest
