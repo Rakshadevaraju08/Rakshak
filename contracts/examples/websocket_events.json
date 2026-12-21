@@ -1,0 +1,30 @@
+{
+  "incident.created": {
+    "incident_id": 101,
+    "reference_code": "RAK-2026-0001",
+    "category": "flood",
+    "zone_id": 1,
+    "risk_level": "HIGH",
+    "created_at": "2026-12-21T09:30:00Z"
+  },
+  "incident.updated": {
+    "incident_id": 101,
+    "old_status": "Submitted",
+    "new_status": "Assigned",
+    "updated_at": "2026-12-21T09:35:00Z"
+  },
+  "dispatch.created": {
+    "dispatch_id": 501,
+    "incident_id": 101,
+    "team_id": 1,
+    "hospital_id": 1,
+    "status": "assigned"
+  },
+  "dispatch.updated": {
+    "dispatch_id": 501,
+    "team_id": 1,
+    "old_status": "assigned",
+    "new_status": "en_route",
+    "updated_at": "2026-12-21T09:37:00Z"
+  }
+}
