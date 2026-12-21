@@ -1,0 +1,23 @@
+# Replace @member1..@member5 with actual GitHub usernames
+
+/frontend/src/apps/citizen/       @member1
+/frontend/src/apps/operator/      @member2
+/frontend/src/apps/supervisor/    @member2
+/frontend/src/apps/rescue/        @member2
+
+/backend/app/core/                @member3
+/backend/app/auth/                @member3
+/backend/app/incidents/           @member3
+/backend/app/zones/               @member3
+/backend/app/audit/               @member3
+
+/backend/app/resources/           @member4
+/backend/app/hospitals/           @member4
+/backend/app/dispatches/          @member4
+/backend/app/routes/              @member4
+/backend/app/realtime/            @member4
+
+/ai-service/                      @member5
+
+/contracts/                       @member1 @member2 @member3 @member4 @member5
+/docker-compose.yml               @member1 @member2 @member3 @member4 @member5
