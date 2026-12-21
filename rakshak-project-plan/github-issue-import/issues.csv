@@ -1,0 +1,35 @@
+key,title,member,module,priority,labels,dependencies
+M1-01,"Initialize Citizen PWA shell, routing & mobile-first layout",Member 1,Citizen Frontend,P0,"member-1,frontend,citizen",
+M1-02,"Build Emergency Category Selector & SOS Intake Form",Member 1,Citizen Frontend,P0,"member-1,frontend,citizen",M1-01
+M1-03,"Implement GPS Capture & Manual Map Pin Fallback (Leaflet)",Member 1,Citizen Frontend,P0,"member-1,frontend,maps",M1-01
+M1-04,"Add Optional Photo Attachment & Client-Side Validation",Member 1,Citizen Frontend,P1,"member-1,frontend",M1-02
+M1-05,"Implement Offline SOS Queue & Retry-Safe Synchronization",Member 1,Citizen Frontend,P1,"member-1,frontend,offline","M1-02,M3-04"
+M1-06,"Build Report Reference Display & Citizen Tracking Timeline",Member 1,Citizen Frontend,P0,"member-1,frontend,integration","M3-04,M3-05"
+M1-07,"Citizen PWA Accessibility, Responsive & Vitest Suite",Member 1,Citizen Frontend,P1,"member-1,testing",M1-06
+M2-01,"Build Operator Auth, RBAC Route Guards & Dark-Mode Shell",Member 2,Operator Frontend,P0,"member-2,frontend,auth",M3-02
+M2-02,"Implement Command Centre Dashboard (KPIs, Queue, Live Map)",Member 2,Operator Frontend,P0,"member-2,frontend,operator","M2-01,M3-05"
+M2-03,"Build Incident Details Modal, Verification & Duplicate Merge UI",Member 2,Operator Frontend,P0,"member-2,frontend,operator","M2-02,M3-05"
+M2-04,"Implement AI Risk Assessment & Operator Override Panel",Member 2,Operator Frontend,P0,"member-2,frontend,ai-ui","M2-03,M5-02"
+M2-05,"Build Resource Recommendation, Route Warnings & Dispatch Approval UI",Member 2,Operator Frontend,P0,"member-2,frontend,dispatch","M2-02,M4-03,M4-04"
+M2-06,"Build Rescue Team Mobile Mission PWA (/rescue/missions)",Member 2,Operator Frontend,P0,"member-2,frontend,rescue","M2-01,M4-05"
+M2-07,"Build Hospitals, Analytics & Supervisor Admin Pages + WS Live Updates",Member 2,Operator Frontend,P1,"member-2,frontend,realtime","M2-02,M4-06"
+M3-01,"Initialize FastAPI Modular Monolith, Config & Core MySQL Migrations",Member 3,Core Backend,P0,"member-3,backend,database",
+M3-02,"Implement JWT Authentication & RBAC",Member 3,Core Backend,P0,"member-3,backend,auth",M3-01
+M3-03,"Implement Zone Management & GPS-to-Zone Polygon Lookup",Member 3,Core Backend,P0,"member-3,backend,zones",M3-01
+M3-04,"Build Citizen SOS Intake API (POST /api/v1/incidents) with Rate Limiting",Member 3,Core Backend,P0,"member-3,backend,incidents","M3-02,M3-03"
+M3-05,"Build Incident List, Filtering, Details, Status Lifecycle & Duplicate Merge",Member 3,Core Backend,P0,"member-3,backend,incidents",M3-04
+M3-06,"Integrate Core Backend with AI Risk Service & Persist risk_assessments",Member 3,Core Backend,P0,"member-3,backend,ai-integration","M3-04,M5-02"
+M3-07,"Implement Core Audit Logging & Pytest RBAC/API Test Suite",Member 3,Core Backend,P1,"member-3,testing,security",M3-05
+M4-01,"Create Operational MySQL Migrations",Member 4,Operations Backend,P0,"member-4,backend,database",M3-01
+M4-02,"Build Rescue Team, Resource & Hospital Capacity APIs",Member 4,Operations Backend,P0,"member-4,backend,resources","M4-01,M3-02"
+M4-03,"Implement Resource Recommendation Orchestration",Member 4,Operations Backend,P0,"member-4,backend,ai-integration","M4-02,M5-04"
+M4-04,"Build Route Planning Integration (OSRM + Hazard Overlay)",Member 4,Operations Backend,P0,"member-4,backend,routing","M4-01,M3-02"
+M4-05,"Implement Human-Approved Dispatch Creation & Mission Status APIs",Member 4,Operations Backend,P0,"member-4,backend,dispatch","M4-02,M3-05"
+M4-06,"Implement Authenticated WebSocket Gateway & Redis Pub/Sub Fan-Out",Member 4,Operations Backend,P0,"member-4,backend,realtime",M4-05
+M4-07,"Seed DEMO/SIMULATED Pilot Data & Pytest Operations/WebSocket Suite",Member 4,Operations Backend,P1,"member-4,testing,seed-data",M4-06
+M5-01,"Initialize ai-service FastAPI Project, Pydantic Contracts & Version Tracking",Member 5,AI Service,P0,"member-5,ai-service",
+M5-02,"Implement Risk Assessment Engine (POST /ai/v1/assess-risk)",Member 5,AI Service,P0,"member-5,ai-service,risk",M5-01
+M5-03,"Implement Escalation Prediction (POST /ai/v1/predict-escalation)",Member 5,AI Service,P1,"member-5,ai-service,escalation",M5-02
+M5-04,"Implement Resource Recommendation Ranking (POST /ai/v1/recommend-resources)",Member 5,AI Service,P0,"member-5,ai-service,recommendations",M5-01
+M5-05,"Create Labelled Synthetic Test Fixtures & Edge-Case Validation Suite",Member 5,AI Service,P1,"member-5,testing","M5-02,M5-04"
+M5-06,"Document AI Contracts, Preprocessing & Backend Integration Examples",Member 5,AI Service,P1,"member-5,documentation",M5-04
