@@ -1,23 +1,21 @@
-# Replace @member1..@member5 with actual GitHub usernames
+/frontend/src/apps/citizen/       @Rakshadevaraju08
+/frontend/src/apps/operator/      @Yashwanth-N17
+/frontend/src/apps/supervisor/    @Yashwanth-N17
+/frontend/src/apps/rescue/        @Yashwanth-N17
 
-/frontend/src/apps/citizen/       @member1
-/frontend/src/apps/operator/      @member2
-/frontend/src/apps/supervisor/    @member2
-/frontend/src/apps/rescue/        @member2
+/backend/app/core/                @yamini-kashyap29
+/backend/app/auth/                @yamini-kashyap29
+/backend/app/incidents/           @yamini-kashyap29
+/backend/app/zones/               @yamini-kashyap29
+/backend/app/audit/               @yamini-kashyap29
 
-/backend/app/core/                @member3
-/backend/app/auth/                @member3
-/backend/app/incidents/           @member3
-/backend/app/zones/               @member3
-/backend/app/audit/               @member3
+/backend/app/resources/           @Ganavim2007
+/backend/app/hospitals/           @Ganavim2007
+/backend/app/dispatches/          @Ganavim2007
+/backend/app/routes/              @Ganavim2007
+/backend/app/realtime/            @Ganavim2007
 
-/backend/app/resources/           @member4
-/backend/app/hospitals/           @member4
-/backend/app/dispatches/          @member4
-/backend/app/routes/              @member4
-/backend/app/realtime/            @member4
+/ai-service/                      @shrey159
 
-/ai-service/                      @member5
-
-/contracts/                       @member1 @member2 @member3 @member4 @member5
-/docker-compose.yml               @member1 @member2 @member3 @member4 @member5
+/contracts/                       @Rakshadevaraju08 @Yashwanth-N17 @yamini-kashyap29 @Ganavim2007 @shrey159
+/docker-compose.yml               @Rakshadevaraju08 @Yashwanth-N17 @yamini-kashyap29 @Ganavim2007 @shrey159
