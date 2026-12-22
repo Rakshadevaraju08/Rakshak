@@ -1,0 +1,46 @@
+/* Rakshak design tokens. Copy to frontend/src/shared/styles/theme.css and import once in src/main.tsx.
+   Colours are RGB triplets so Tailwind can apply opacity (bg-rk-surface/50).
+   One dark theme for every app. Density (target size) is set separately with data-density. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root,
+[data-theme="dark"] {
+  --rk-bg: 13 21 34;
+  --rk-surface: 19 31 49;
+  --rk-raised: 26 42 65;
+  --rk-line: 38 58 87;
+  --rk-text: 230 237 247;
+  --rk-muted: 142 160 187;
+  --rk-accent: 43 184 201;
+  --rk-on-accent: 13 21 34;
+
+  /* Severity: fixed meaning. Never reuse these colours for anything else. */
+  --rk-critical: 229 72 77;
+  --rk-high: 247 107 21;
+  --rk-medium: 245 179 1;
+  --rk-low: 48 164 108;
+  --rk-info: 62 142 247;
+  --rk-sos: 215 38 43; /* citizen SOS button only */
+
+  --rk-target: 36px; /* minimum touch target, compact default */
+  color-scheme: dark;
+}
+
+/* Operator and Supervisor: dense screens, mouse and keyboard */
+[data-density="compact"] { --rk-target: 36px; }
+
+/* Citizen and Rescue: phones, gloves, stress. Bigger targets and body text. */
+[data-density="touch"] { --rk-target: 48px; }
+[data-density="touch"] body, [data-density="touch"] { font-size: 16px; }
+
+body {
+  background: rgb(var(--rk-bg));
+  color: rgb(var(--rk-text));
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+:focus-visible { outline: 2px solid rgb(var(--rk-accent)); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
