@@ -1,7 +1,7 @@
 export default function CitizenRoutes() {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">Rakshak — Citizen SOS</h1>
+    <main data-density="touch" className="min-h-screen bg-rk-bg p-6 text-rk-text">
+      <h1 className="text-2xl font-semibold">Rakshak — Citizen SOS</h1>
     </main>
   );
 }

@@ -1,7 +1,7 @@
 export default function OperatorRoutes() {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">Rakshak — Operator Command Centre</h1>
+    <main data-density="compact" className="min-h-screen bg-rk-bg p-6 text-rk-text">
+      <h1 className="text-2xl font-semibold">Rakshak — Operator Command Centre</h1>
     </main>
   );
 }
