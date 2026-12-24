@@ -25,7 +25,7 @@ describe('Citizen PWA shell & routing', () => {
 
   it('renders Track detail on /track/:ref', () => {
     renderCitizen('/track/RAK-2026-0001');
-    expect(screen.getByText('Reference: RAK-2026-0001')).toBeInTheDocument();
+    expect(screen.getAllByRole('status', { name: 'Loading' }).length).toBeGreaterThan(0);
   });
 
   it('renders Help page on /help', () => {

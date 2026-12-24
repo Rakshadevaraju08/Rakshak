@@ -1,6 +1,10 @@
 import { apiFetch } from '../shared/api/client';
-import type { CreateIncidentRequest, CreateIncidentResponse } from '../apps/citizen/types';
-import { createIncidentMock } from './incidentApi.mock';
+import type {
+  CreateIncidentRequest,
+  CreateIncidentResponse,
+  IncidentTrackingResponse,
+} from '../apps/citizen/types';
+import { createIncidentMock, getTrackingMock } from './incidentApi.mock';
 
 export const isMockApiActive =
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true';
@@ -17,4 +21,17 @@ export async function createIncident(
     body: JSON.stringify(payload),
     signal,
   });
+}
+
+export async function getTracking(
+  referenceCode: string,
+  signal?: AbortSignal,
+): Promise<IncidentTrackingResponse> {
+  if (isMockApiActive) {
+    return getTrackingMock(referenceCode);
+  }
+  return apiFetch<IncidentTrackingResponse>(
+    `/incidents/track/${encodeURIComponent(referenceCode)}`,
+    { signal },
+  );
 }

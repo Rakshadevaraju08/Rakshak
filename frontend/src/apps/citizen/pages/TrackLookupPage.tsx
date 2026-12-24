@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { OfflineQueueList } from '../components/OfflineQueueList';
 import { PendingBanner } from '../components/PendingBanner';
+import { ReferenceLookupForm } from '../components/ReferenceLookupForm';
 import { useOfflineQueue } from '../hooks/useOfflineQueue';
 
 export function TrackLookupPage() {
@@ -10,12 +11,10 @@ export function TrackLookupPage() {
     searchParams.get('queued') === '1' || reports.some((r) => r.status === 'pending');
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-5">
       <h1 className="text-xl font-semibold text-rk-text">Track Report</h1>
       {showPendingBanner && <PendingBanner />}
-      <p className="text-sm text-rk-muted">
-        Enter your report reference code or view offline pending reports here.
-      </p>
+      <ReferenceLookupForm />
       <OfflineQueueList reports={reports} onRetry={retrySync} onDelete={deleteReport} />
     </section>
   );

@@ -31,3 +31,18 @@ export interface CreateIncidentResponse {
   status: string;
   created_at: string;
 }
+
+export interface IncidentUpdateItem {
+  new_status: string;
+  note?: string | null;
+  created_at: string;
+}
+
+export interface IncidentTrackingResponse {
+  reference_code: string;
+  category: string;
+  status: string;
+  zone_name: string | null;
+  created_at: string;
+  updates: IncidentUpdateItem[];
+}
