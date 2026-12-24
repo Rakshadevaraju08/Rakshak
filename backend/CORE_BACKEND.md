@@ -9,8 +9,8 @@ Technical reference for Rakshak's Member 3 core backend (`backend/`), aligned wi
 | Issue / Part | Scope | Status |
 |---|---|---|
 | **#15 (`M3-01`) — Part 1** | Database-aware `GET /health`, standardized HTTP / 422 / 500 error handlers, tests | **Completed** (`faef0c8`) |
-| **#15 (`M3-01`) — Part 2** | Seven core SQLAlchemy 2.0 ORM models, central registry, schema/DDL tests | **Completed** (uncommitted / ready to commit) |
-| **#15 (`M3-01`) — Part 3** | Import `app.core.models` in Alembic `env.py`, generate & apply `core_schema` migration | **Pending** |
+| **#15 (`M3-01`) — Part 2** | Seven core SQLAlchemy 2.0 ORM models, central registry, `UTCDateTime`, schema/DDL tests | **Completed** |
+| **#15 (`M3-01`) — Part 3** | Alembic `env.py`, `script.py.mako`, `core_schema` migration (`0744eda82a2a`), `06_DATABASE_DESIGN.md` sync, local MySQL upgrade & live verification | **Completed** |
 | **#16–#21 (`M3-02`–`M3-07`)** | JWT/RBAC, zones service/API, SOS intake, incident lifecycle, AI client, audit service | **Pending** |
 
 ---
@@ -74,7 +74,7 @@ Shared constants and helpers live in `backend/app/core/model_utils.py`:
 
 - `backend/app/core/database.py` defines the single shared `engine`, `SessionLocal`, `get_db()`, and declarative `Base`. Do **not** create separate `DeclarativeBase` classes or engines.
 - `backend/app/core/models.py` is the central registry that imports and re-exports all seven ORM models and enums (`User`, `UserRole`, `Region`, `Zone`, `Incident`, `IncidentSource`, `IncidentUpdate`, `RiskAssessment`, `RiskLevel`, `AuditLog`).
-- Importing `app.core.models` registers all seven tables on `Base.metadata` for testing and future Alembic autogeneration.
+- Importing `app.core.models` registers all seven tables on `Base.metadata` and ensures string-based relationship references (such as `User.audit_logs` → `AuditLog.actor_id`) resolve cleanly in standalone scripts, tests, and Alembic autogeneration.
 
 ---
 
@@ -136,12 +136,11 @@ Member 4 operational tables depend on Member 3's core tables:
 
 ---
 
-## 7. Pending Technical Decisions
+## 7. Technical Decisions
 
-1. **`incidents.zone_id` nullability (resolved in model; shared doc sync pending team approval):**
-   - Updated to `Mapped[int | None]` with `nullable=True` and retained `ondelete="RESTRICT"` so out-of-polygon SOS reports can persist as unassigned (`zone_id: null`) while preserving historical zone associations (deactivate zones using `is_active = False` instead of deleting them).
-   - Aligns with `M3-03` (`outside_pilot_region=True`) and `M5-02` (`data_gaps[]`). Downstream consumers must handle `zone_id` as `number | null` and keep unassigned incidents visible.
-   - `06_DATABASE_DESIGN.md` has not been modified yet; update it after team approval.
+1. **`incidents.zone_id` nullability (team-approved and synced):**
+   - `Mapped[int | None]` with `nullable=True` and retained `ondelete="RESTRICT"` so out-of-polygon SOS reports can persist as unassigned (`zone_id: null`) while preserving historical zone associations (deactivate zones using `is_active = False` instead of deleting them).
+   - Aligns with `M3-03` (`outside_pilot_region=True`) and `M5-02` (`data_gaps[]`). Synced in `rakshak-project-plan/06_DATABASE_DESIGN.md`. Downstream consumers must handle `zone_id` as `number | null` and keep unassigned incidents visible.
 2. **Incident status casing convention (confirmed, documented for alignment):**
    - `incidents.status` uses Title Case (`'Submitted'`, `'Received'`, `'Under Review'`, `'Verified'`, `'Prioritized'`, `'Assigned'`, `'In Progress'`, `'Resolved'`, `'Closed'`, `'Duplicate'`, `'Rejected'`, `'Unable to Verify'`).
    - `dispatches.status` uses lowercase snake_case (`'assigned'`, `'acknowledged'`, `'en_route'`, `'arrived'`, `'in_progress'`, `'completed'`, `'cancelled'`).
@@ -154,26 +153,39 @@ Member 4 operational tables depend on Member 3's core tables:
 
 ## 8. Verification
 
-Recorded results from the existing `.venv` (Python 3.11.9, SQLAlchemy 2.1.10, PyMySQL 2.2.8, Alembic 1.20.1, pytest 9.2.0):
+Recorded results from the existing `.venv` (Python 3.11.9, SQLAlchemy 2.1.10, PyMySQL 2.2.8, Alembic 1.20.1, pytest 9.2.0) against local MySQL `8.0.46` (`localhost:3306/rakshak`):
 
-- **Pytest suite (`..\.venv\Scripts\python.exe -m pytest -v` from `backend/`):** **`18 passed, 1 warning in 1.62s`**
+- **Pytest suite (`..\.venv\Scripts\python.exe -m pytest -v` from `backend/`):** **`18 passed, 1 warning in 1.85s`**
   - `backend/tests/test_health.py` (6 passed): healthy DB `200`, connect failure `503`, query failure `503` with connection close verification, `422` validation contract, HTTP exception header preservation & detail redaction, `500` unexpected exception redaction.
   - `backend/tests/test_models.py` (12 passed): shared `Base` registration, unambiguous mapper configuration & no delete cascades, exact column sets & PKs, FK targets & `ON DELETE` rules, unique constraints, nullability, JSON/Boolean/Enum definitions, compiled MySQL DDL (`DATETIME(6)`, `ENGINE=InnoDB`, `CHARSET=utf8mb4`, `COLLATE utf8mb4_unicode_ci`, enum `CHECK` constraints), and `UTCDateTime` regression tests (IST-to-UTC conversion, UTC input & `None` handling, naive datetime rejection, UTC restoration on read, microsecond preservation).
-- **Live MySQL `GET /health` check (Part 1, read-only):**
-  - Reachable MySQL → `200 {'status': 'ok'}`
-  - Unreachable DB → `503 {'error': {'code': 'HTTP_ERROR', 'message': 'Service Unavailable', 'details': []}}`
+- **Physical MySQL schema & Alembic verification:**
+  - Tables present (8): `alembic_version`, `audit_logs`, `incident_updates`, `incidents`, `regions`, `risk_assessments`, `users`, `zones`.
+  - All 7 app tables verified `InnoDB`, `utf8mb4`, `utf8mb4_unicode_ci`, signed `bigint auto_increment` PKs, `datetime(6)` timestamps, nullable `incidents.zone_id` with `ON DELETE RESTRICT`, all 9 FKs, 2 `UNIQUE` constraints, 15 non-unique indexes, and 8 `CHECK` constraints.
+  - `alembic current`: `0744eda82a2a (head)` | `alembic heads`: `0744eda82a2a (head)` | `alembic check`: `No new upgrade operations detected.`
+- **Live transactional ORM integration checks (rolled back; zero leftover rows):**
+  - Unassigned incident (`zone_id=None`) persisted and retrieved cleanly with default `status='Submitted'`.
+  - IST timestamp `2026-12-24T17:15:30.654321+05:30` stored in MySQL as raw `2026-12-24 11:45:30.654321` and read back as timezone-aware `2026-12-24T11:45:30.654321+00:00`.
+  - Deleting a referenced zone failed with MySQL error `1451` (`ON DELETE RESTRICT`).
+- **Live MySQL `GET /health` check:** `200 {'status': 'ok'}` (unreachable DB verified earlier as `503` standard error payload).
 - **Known warning (non-blocking):** `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.` (pre-existing dependency warning).
 
 ---
 
 ## 9. Migration Details
 
-**Status: Pending (Part 3).**
+**Applied locally (`0744eda82a2a`).**
 
-No Alembic revision has been generated or applied yet. Before running autogeneration in Part 3:
-1. Import `app.core.models` in `backend/alembic/env.py` so `target_metadata = Base.metadata` sees all seven tables.
-2. Generate and inspect the initial migration (`core_schema`), confirming `mysql.DATETIME(fsp=6)`, nullable `incidents.zone_id` with `ON DELETE RESTRICT`, `InnoDB`, `utf8mb4_unicode_ci`, `BIGINT` PKs/FKs, `CHECK` constraints, and `ON DELETE` clauses before running `alembic upgrade head`.
-3. Update `rakshak-project-plan/06_DATABASE_DESIGN.md` to reflect nullable `incidents.zone_id` once approved by the team.
+- **Revision ID:** `0744eda82a2a` (`down_revision = None`, single Alembic head)
+- **File:** `backend/alembic/versions/0744eda82a2a_core_schema.py`
+- **Alembic setup:** `backend/alembic/env.py` imports `app.core.models`, escapes `%` in `settings.DATABASE_URL`, and defines `render_item` so `UTCDateTime` emits native `mysql.DATETIME(fsp=6)`. `backend/alembic/script.py.mako` uses the standard Alembic `generic` template.
+- **Teammate commands (from `backend/`):**
+  ```powershell
+  ..\.venv\Scripts\python.exe -m alembic upgrade head
+  ..\.venv\Scripts\python.exe -m alembic current
+  ..\.venv\Scripts\python.exe -m alembic heads
+  ..\.venv\Scripts\python.exe -m alembic check
+  ```
+- **Downgrade/re-upgrade check:** Pending — the local `rakshak` MySQL user only has privileges on `rakshak.*` (no `CREATE DATABASE` privilege), so downgrade/re-upgrade was not executed against the active dev database. Run against a disposable database created with admin privileges if desired.
 
 ---
 
@@ -195,9 +207,10 @@ Set-Location backend
 # 4. Run the FastAPI backend locally with hot reload
 ..\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 
-# 5. (Part 3 — pending) Generate and apply core schema migration
-# ..\.venv\Scripts\alembic.exe revision --autogenerate -m "core_schema"
-# ..\.venv\Scripts\alembic.exe upgrade head
+# 5. Apply and verify the core schema migration
+..\.venv\Scripts\python.exe -m alembic upgrade head
+..\.venv\Scripts\python.exe -m alembic current
+..\.venv\Scripts\python.exe -m alembic check
 ```
 
 Read-only live health check (from `backend/`):
