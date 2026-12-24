@@ -9,6 +9,7 @@ import { CategorySelector } from '../components/CategorySelector';
 import { ContactFields } from '../components/ContactFields';
 import { DescriptionField } from '../components/DescriptionField';
 import { LocationPicker } from '../components/LocationPicker';
+import { PhotoUploader } from '../components/PhotoUploader';
 import { SubmitBar } from '../components/SubmitBar';
 import { SubmittingOverlay } from '../components/SubmittingOverlay';
 import { validateSos } from '../lib/validateSos';
@@ -28,6 +29,7 @@ export function SosHomePage() {
   const [category, setCategory] = useState<EmergencyCategory | ''>('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState<LocationValue | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
   const [reporterName, setReporterName] = useState('');
   const [reporterPhone, setReporterPhone] = useState('');
   const [consent, setConsent] = useState(false);
@@ -219,6 +221,8 @@ export function SosHomePage() {
         latError={errors.latitude}
         lngError={errors.longitude}
       />
+
+      <PhotoUploader file={photo} onChange={setPhoto} />
 
       <ContactFields
         reporterName={reporterName}
