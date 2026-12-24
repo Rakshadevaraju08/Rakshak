@@ -4,23 +4,30 @@ export interface ApiErrorDetail {
 }
 
 export interface ApiErrorResponse {
-  error: {
-    code: string;
-    message: string;
+  error?: {
+    code?: string;
+    message?: string;
     details?: ApiErrorDetail[];
   };
+  detail?: string;
 }
 
 export class ApiError extends Error {
   status: number;
   code: string;
   details?: ApiErrorDetail[];
+  retryAfter?: number;
 
-  constructor(status: number, payload: ApiErrorResponse['error']) {
+  constructor(
+    status: number,
+    payload: { code: string; message: string; details?: ApiErrorDetail[] },
+    retryAfter?: number,
+  ) {
     super(payload.message);
     this.status = status;
     this.code = payload.code;
     this.details = payload.details;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -40,10 +47,21 @@ export async function apiFetch<T>(
   });
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => ({
-      error: { code: 'UNKNOWN_ERROR', message: response.statusText },
-    }))) as ApiErrorResponse;
-    throw new ApiError(response.status, body.error);
+    const rawRetry = response.headers.get('Retry-After');
+    const parsedRetry = rawRetry ? Number.parseInt(rawRetry, 10) : NaN;
+    const retryAfter = Number.isFinite(parsedRetry) && parsedRetry > 0 ? parsedRetry : undefined;
+
+    const body = (await response.json().catch(() => null)) as ApiErrorResponse | null;
+    const errObj = body?.error;
+    throw new ApiError(
+      response.status,
+      {
+        code: errObj?.code ?? `HTTP_${response.status}`,
+        message: errObj?.message ?? body?.detail ?? (response.statusText || 'Request failed'),
+        details: errObj?.details,
+      },
+      retryAfter,
+    );
   }
 
   return (await response.json()) as T;

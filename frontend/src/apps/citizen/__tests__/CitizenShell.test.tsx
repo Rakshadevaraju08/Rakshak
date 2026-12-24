@@ -15,7 +15,7 @@ function renderCitizen(initialEntry: string) {
 describe('Citizen PWA shell & routing', () => {
   it('renders SOS home on /', () => {
     renderCitizen('/');
-    expect(screen.getByText('Report an Emergency')).toBeInTheDocument();
+    expect(screen.getByText('Your Safety, Our Priority')).toBeInTheDocument();
   });
 
   it('renders Track lookup on /track', () => {

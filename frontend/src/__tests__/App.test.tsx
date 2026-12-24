@@ -6,6 +6,6 @@ describe('App root routing', () => {
   it('renders Citizen SOS shell on /', async () => {
     render(<App />);
     expect(await screen.findByText(/Rakshak SOS/i, {}, { timeout: 10000 })).toBeInTheDocument();
-    expect(await screen.findByText(/Report an Emergency/i, {}, { timeout: 10000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Your Safety, Our Priority/i, {}, { timeout: 10000 })).toBeInTheDocument();
   });
 });
