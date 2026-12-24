@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Field } from '../../../shared/ui';
+import { Badge } from '../../../shared/ui';
 import { ApiError } from '../../../shared/api/client';
 import { createIncident, isMockApiActive } from '../../../services/incidentApi';
 import { AlertBanner } from '../components/AlertBanner';
 import { CategorySelector } from '../components/CategorySelector';
 import { ContactFields } from '../components/ContactFields';
 import { DescriptionField } from '../components/DescriptionField';
+import { LocationPicker } from '../components/LocationPicker';
 import { SubmitBar } from '../components/SubmitBar';
 import { SubmittingOverlay } from '../components/SubmittingOverlay';
 import { validateSos } from '../lib/validateSos';
@@ -26,8 +27,7 @@ export function SosHomePage() {
 
   const [category, setCategory] = useState<EmergencyCategory | ''>('');
   const [description, setDescription] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
+  const [location, setLocation] = useState<LocationValue | null>(null);
   const [reporterName, setReporterName] = useState('');
   const [reporterPhone, setReporterPhone] = useState('');
   const [consent, setConsent] = useState(false);
@@ -88,8 +88,8 @@ export function SosHomePage() {
     const fieldErrors = validateSos({
       category,
       description,
-      latitude,
-      longitude,
+      latitude: location ? String(location.latitude) : '',
+      longitude: location ? String(location.longitude) : '',
       reporterName,
       reporterPhone,
       consent,
@@ -111,18 +111,16 @@ export function SosHomePage() {
     abortControllerRef.current = controller;
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
-    const location: LocationValue = {
-      latitude: Number(latitude),
-      longitude: Number(longitude),
-    };
-
     try {
       const result = await createIncident(
         {
           category: category as EmergencyCategory,
           description: description.trim(),
-          latitude: location.latitude,
-          longitude: location.longitude,
+          latitude: location!.latitude,
+          longitude: location!.longitude,
+          ...(location?.accuracy_meters !== undefined
+            ? { accuracy_meters: location.accuracy_meters }
+            : {}),
           ...(consent && reporterName.trim() ? { reporter_name: reporterName.trim() } : {}),
           ...(consent && reporterPhone.trim() ? { reporter_phone: reporterPhone.trim() } : {}),
           source: 'web_sos',
@@ -212,34 +210,15 @@ export function SosHomePage() {
         error={errors.description}
       />
 
-      <div className="grid grid-cols-2 gap-2 rounded-panel border border-rk-line bg-rk-surface p-3">
-        <Field
-          id="sos-latitude"
-          label="Latitude (temp)"
-          type="number"
-          step="any"
-          placeholder="12.9716"
-          value={latitude}
-          onChange={(e) => {
-            setLatitude(e.target.value);
-            renewKey();
-          }}
-          error={errors.latitude}
-        />
-        <Field
-          id="sos-longitude"
-          label="Longitude (temp)"
-          type="number"
-          step="any"
-          placeholder="77.5946"
-          value={longitude}
-          onChange={(e) => {
-            setLongitude(e.target.value);
-            renewKey();
-          }}
-          error={errors.longitude}
-        />
-      </div>
+      <LocationPicker
+        value={location}
+        onChange={(loc) => {
+          setLocation(loc);
+          renewKey();
+        }}
+        latError={errors.latitude}
+        lngError={errors.longitude}
+      />
 
       <ContactFields
         reporterName={reporterName}
