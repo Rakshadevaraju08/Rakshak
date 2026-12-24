@@ -1,9 +1,9 @@
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+import app.core.models  # noqa: F401  # Register all Member 3 ORM models on Base.metadata
 from app.core.database import engine
 from app.core.errors import register_exception_handlers
 

@@ -1,10 +1,12 @@
 from http import HTTPStatus
+import logging
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+logger = logging.getLogger(__name__)
 
 _REQUEST_LOCATION_PREFIXES = {"body", "query", "path", "header", "cookie"}
 _VALIDATION_ISSUES = {
@@ -20,9 +22,10 @@ def _validation_details(exc: RequestValidationError) -> list[dict[str, str]]:
     details = []
     for error in exc.errors():
         location = error.get("loc", ())
-        field_parts = [
-            str(part) for part in location if part not in _REQUEST_LOCATION_PREFIXES
-        ]
+        if location and str(location[0]) in _REQUEST_LOCATION_PREFIXES:
+            field_parts = [str(part) for part in location[1:]]
+        else:
+            field_parts = [str(part) for part in location]
         details.append(
             {
                 "field": ".".join(field_parts) or "request",
@@ -74,6 +77,13 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def handle_unexpected_exception(
         request: Request, exc: Exception
     ) -> JSONResponse:
+        # Log only safe request metadata and exception type (no raw query, body, SQL, or tokens).
+        logger.error(
+            "Unhandled %s for %s %s",
+            type(exc).__name__,
+            request.method,
+            request.url.path,
+        )
         return JSONResponse(
             status_code=500,
             content={

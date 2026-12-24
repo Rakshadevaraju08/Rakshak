@@ -1,9 +1,13 @@
+import logging
 from unittest.mock import MagicMock, Mock
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import configure_mappers
 
+from app.core.database import Base
 from app.core.errors import register_exception_handlers
 from app.main import app, engine
 
@@ -121,8 +125,11 @@ def test_http_exception_preserves_status_and_headers_without_detail() -> None:
     assert "must-not-be-returned" not in response.text
 
 
-def test_unexpected_exception_does_not_expose_internal_details() -> None:
-    response = create_error_test_client().get("/unexpected-error")
+def test_unexpected_exception_does_not_expose_internal_details(caplog) -> None:
+    with caplog.at_level(logging.ERROR, logger="app.core.errors"):
+        response = create_error_test_client().get(
+            "/unexpected-error", params={"token": "query-secret-value"}
+        )
 
     assert response.status_code == 500
     assert response.json() == {
@@ -133,3 +140,51 @@ def test_unexpected_exception_does_not_expose_internal_details() -> None:
         }
     }
     assert "must-not-be-returned" not in response.text
+    assert "query-secret-value" not in response.text
+    assert "Unhandled RuntimeError for GET /unexpected-error" in caplog.text
+    assert "must-not-be-returned" not in caplog.text
+    assert "query-secret-value" not in caplog.text
+
+
+def test_nested_validation_preserves_location_named_fields() -> None:
+    class HeaderMeta(BaseModel):
+        title: str
+
+    class Payload(BaseModel):
+        header: HeaderMeta
+        body: str
+
+    test_app = FastAPI()
+    register_exception_handlers(test_app)
+
+    @test_app.post("/nested")
+    def nested_endpoint(payload: Payload) -> dict[str, str]:
+        return {"body": payload.body}
+
+    response = TestClient(test_app).post("/nested", json={"header": {}})
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Request validation failed.",
+            "details": [
+                {"field": "header.title", "issue": "Field is required."},
+                {"field": "body", "issue": "Field is required."},
+            ],
+        }
+    }
+
+
+def test_app_startup_registers_all_core_models_and_mappers() -> None:
+    expected = {
+        "users",
+        "regions",
+        "zones",
+        "incidents",
+        "incident_updates",
+        "risk_assessments",
+        "audit_logs",
+    }
+    assert expected.issubset(Base.metadata.tables.keys())
+    configure_mappers()
