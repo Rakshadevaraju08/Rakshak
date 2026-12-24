@@ -7,7 +7,7 @@ export interface SubmitBarProps {
 
 export function SubmitBar({ submitting, disabled = false }: SubmitBarProps) {
   return (
-    <div className="sticky bottom-16 z-10 flex flex-col gap-2 border-t border-rk-line bg-rk-bg pt-3 pb-2">
+    <div className="flex flex-col gap-2 border-t border-rk-line bg-rk-bg pt-3 pb-2">
       <Button
         type="submit"
         variant="sos"

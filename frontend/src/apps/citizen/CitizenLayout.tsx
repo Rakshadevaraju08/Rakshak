@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
 import { ConnectionBadge } from './components/ConnectionBadge';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -7,6 +8,12 @@ import { useAutoSync } from './hooks/useAutoSync';
 
 export function CitizenLayout() {
   useAutoSync();
+  const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.focus();
+  }, [pathname]);
   return (
     <ErrorBoundary>
       <div
@@ -29,7 +36,12 @@ export function CitizenLayout() {
             <ConnectionBadge />
           </header>
 
-          <main id="citizen-main" className="flex-1 p-4">
+          <main
+            ref={mainRef}
+            id="citizen-main"
+            tabIndex={-1}
+            className="flex-1 p-4 focus:outline-none"
+          >
             <Outlet />
           </main>
 
