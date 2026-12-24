@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Badge } from '../../../shared/ui';
 import { ApiError } from '../../../shared/api/client';
 import { createIncident, isMockApiActive } from '../../../services/incidentApi';
+import { enqueueReport } from '../services/offlineQueue';
 import { AlertBanner } from '../components/AlertBanner';
 import { CategorySelector } from '../components/CategorySelector';
 import { ContactFields } from '../components/ContactFields';
@@ -113,23 +114,35 @@ export function SosHomePage() {
     abortControllerRef.current = controller;
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
+    const payload = {
+      category: category as EmergencyCategory,
+      description: description.trim(),
+      latitude: location!.latitude,
+      longitude: location!.longitude,
+      ...(location?.accuracy_meters !== undefined
+        ? { accuracy_meters: location.accuracy_meters }
+        : {}),
+      ...(consent && reporterName.trim() ? { reporter_name: reporterName.trim() } : {}),
+      ...(consent && reporterPhone.trim() ? { reporter_phone: reporterPhone.trim() } : {}),
+      source: 'web_sos' as const,
+      idempotency_key: idempotencyKeyRef.current,
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const queued = enqueueReport(payload);
+      submittingRef.current = false;
+      setSubmitting(false);
+      if (queued) {
+        renewKey();
+        navigate('/track?queued=1');
+      } else {
+        setServerError('Storage is full or blocked. Your report was NOT saved.');
+      }
+      return;
+    }
+
     try {
-      const result = await createIncident(
-        {
-          category: category as EmergencyCategory,
-          description: description.trim(),
-          latitude: location!.latitude,
-          longitude: location!.longitude,
-          ...(location?.accuracy_meters !== undefined
-            ? { accuracy_meters: location.accuracy_meters }
-            : {}),
-          ...(consent && reporterName.trim() ? { reporter_name: reporterName.trim() } : {}),
-          ...(consent && reporterPhone.trim() ? { reporter_phone: reporterPhone.trim() } : {}),
-          source: 'web_sos',
-          idempotency_key: idempotencyKeyRef.current,
-        },
-        controller.signal,
-      );
+      const result = await createIncident(payload, controller.signal);
 
       renewKey();
       navigate(`/track/${result.reference_code}`);

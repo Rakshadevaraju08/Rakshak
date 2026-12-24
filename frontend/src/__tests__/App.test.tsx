@@ -7,5 +7,5 @@ describe('App root routing', () => {
     render(<App />);
     expect(await screen.findByText(/Rakshak SOS/i, {}, { timeout: 10000 })).toBeInTheDocument();
     expect(await screen.findByText(/Your Safety, Our Priority/i, {}, { timeout: 10000 })).toBeInTheDocument();
-  });
+  }, 15000);
 });

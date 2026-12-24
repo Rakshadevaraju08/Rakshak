@@ -3,8 +3,10 @@ import { Outlet } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
 import { ConnectionBadge } from './components/ConnectionBadge';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { useAutoSync } from './hooks/useAutoSync';
 
 export function CitizenLayout() {
+  useAutoSync();
   return (
     <ErrorBoundary>
       <div

@@ -20,7 +20,7 @@ export interface CreateIncidentRequest {
   accuracy_meters?: number;
   reporter_name?: string;
   reporter_phone?: string;
-  source: 'web_sos';
+  source: 'web_sos' | 'offline_sync';
   idempotency_key: string;
 }
 
